@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:muslim_data_flutter/muslim_data_flutter.dart';
 import 'package:muslim_data_flutter/src/data/database/muslim_dao.dart';
 import 'package:muslim_data_flutter/src/data/database/muslim_db.dart';
+import 'package:muslim_data_flutter/src/utils/date_utils.dart';
 
 import '../../utils/date_extension.dart';
 import '../data/database/db_connection.dart';
@@ -235,6 +236,32 @@ void main() {
       expect(prayerTimes.asr, isNotNull);
       expect(prayerTimes.maghrib, isNotNull);
       expect(prayerTimes.isha, isNotNull);
+    },
+  );
+
+  test(
+    'Verify fixed prayer times apply DST for each requested date, not today',
+    () async {
+      // Dates on both sides of a DST change only differ in a time zone with
+      // DST, so run this with TZ=Europe/London to see the shift.
+      final location = await dao.geocoder('GB', 'London');
+      expect(location, isNotNull);
+      expect(location!.hasFixedPrayerTime, true);
+
+      for (final date in [DateTime(2026, 10, 24), DateTime(2026, 10, 26)]) {
+        final stored = await dao.getPrayerTimes(location.id, date);
+        final prayerTimes = await repository.getPrayerTimes(
+          location: location,
+          date: date,
+          attribute: attributes,
+        );
+
+        expect(stored, isNotNull);
+        expect(prayerTimes, isNotNull);
+        final shift = Duration(hours: stored!.fajr.isDst() ? 1 : 0);
+        expect(prayerTimes!.fajr, equals(stored.fajr.add(shift)));
+        expect(prayerTimes.isha, equals(stored.isha.add(shift)));
+      }
     },
   );
 }

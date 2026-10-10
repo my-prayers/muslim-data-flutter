@@ -2,6 +2,7 @@ import 'package:muslim_data_flutter/muslim_data_flutter.dart';
 import 'package:muslim_data_flutter/src/data/database/muslim_dao.dart';
 import 'package:muslim_data_flutter/src/data/models/prayer_times/calculated_prayer_time.dart';
 import 'package:muslim_data_flutter/src/repository/muslim_repository.dart';
+import 'package:muslim_data_flutter/src/utils/date_utils.dart';
 
 /// Repository for accessing prayer time data.
 class PrayerTimeRepository extends MuslimRepository {
@@ -57,39 +58,22 @@ class PrayerTimeRepository extends MuslimRepository {
     );
   }
 
-  /// Adjusts the prayer times for Daylight Saving Time (DST).
+  /// Fixed prayer times are stored in standard time, so each one moves an
+  /// hour forward when Daylight Saving Time (DST) is in effect at that time.
   PrayerTime _adjustDST(PrayerTime prayer) {
-    if (_isDst()) {
-      return prayer.copyWith(
-        fajr: prayer.fajr.add(const Duration(hours: 1)),
-        sunrise: prayer.sunrise.add(const Duration(hours: 1)),
-        dhuhr: prayer.dhuhr.add(const Duration(hours: 1)),
-        asr: prayer.asr.add(const Duration(hours: 1)),
-        maghrib: prayer.maghrib.add(const Duration(hours: 1)),
-        isha: prayer.isha.add(const Duration(hours: 1)),
-      );
-    }
-
-    return prayer;
+    return prayer.copyWith(
+      fajr: _adjustTimeForDST(prayer.fajr),
+      sunrise: _adjustTimeForDST(prayer.sunrise),
+      dhuhr: _adjustTimeForDST(prayer.dhuhr),
+      asr: _adjustTimeForDST(prayer.asr),
+      maghrib: _adjustTimeForDST(prayer.maghrib),
+      isha: _adjustTimeForDST(prayer.isha),
+    );
   }
 
-  /// Determines whether Daylight Saving Time (DST) is active.
-  bool _isDst() {
-    final now = DateTime.now();
-
-    // Determine the standard time offset by comparing offsets in winter and summer
-    final january = DateTime(now.year, 1, 15);
-    final july = DateTime(now.year, 7, 15);
-
-    final januaryOffset = january.timeZoneOffset;
-    final julyOffset = july.timeZoneOffset;
-
-    // The smaller offset is the standard offset (non-DST)
-    final standardOffset = januaryOffset < julyOffset
-        ? januaryOffset
-        : julyOffset;
-
-    // DST is active if the current offset is greater than the standard offset
-    return now.timeZoneOffset > standardOffset;
+  /// Checks each time rather than the whole date, since on the day the
+  /// clocks change, midnight and the prayers fall on opposite sides of it.
+  DateTime _adjustTimeForDST(DateTime time) {
+    return time.isDst() ? time.add(const Duration(hours: 1)) : time;
   }
 }
