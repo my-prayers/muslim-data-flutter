@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:muslim_data_flutter/muslim_data_flutter.dart'; // Adjust the import path as needed.
 

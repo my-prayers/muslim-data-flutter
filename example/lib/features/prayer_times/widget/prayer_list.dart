@@ -1,6 +1,6 @@
 import 'package:example/features/prayer_times/widget/prayer_item.dart';
 import 'package:example/utils/date_format.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:muslim_data_flutter/muslim_data_flutter.dart';
 
 class PrayerList extends StatelessWidget {

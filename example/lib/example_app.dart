@@ -1,7 +1,10 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
 import 'package:example/routing/app_router.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ExampleApp extends StatelessWidget {
   const ExampleApp({super.key});

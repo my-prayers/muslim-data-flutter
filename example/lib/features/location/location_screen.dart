@@ -2,7 +2,7 @@ import 'package:example/features/location/location_manager.dart';
 import 'package:example/features/location/widgets/location_detail.dart';
 import 'package:example/features/location/widgets/search_field.dart';
 import 'package:example/features/location/widgets/search_result.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:muslim_data_flutter/muslim_data_flutter.dart';
 

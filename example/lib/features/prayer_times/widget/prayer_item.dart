@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PrayerItem extends StatelessWidget {
   const PrayerItem({required this.name, required this.time, super.key});

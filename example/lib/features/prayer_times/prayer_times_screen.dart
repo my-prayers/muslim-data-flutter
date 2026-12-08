@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:example/features/location/location_manager.dart';
 import 'package:example/features/prayer_times/widget/location_info.dart';
 import 'package:example/features/prayer_times/widget/prayer_list.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:muslim_data_flutter/muslim_data_flutter.dart';
 
 class PrayerTimesScreen extends StatefulWidget {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Make sure to import your repository and model files
 import 'package:muslim_data_flutter/muslim_data_flutter.dart';
