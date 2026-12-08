@@ -142,7 +142,7 @@ Future<void> getPrayerTimesExample() async {
 
 ## Azkars (Hisnul Muslim)
 
-Get all azkars from (Hisnul Muslim book) that is categorized by (`AzkarCategory`, `AzkarChapter`, and `AzkarItem`) and also the azkars are available for these languages (`en`, `ar`, `ckb`, `ckb_BADINI`, `fa`, and `ru`)
+Get all azkars from (Hisnul Muslim book) that is categorized by (`AzkarCategory`, `AzkarChapter`, and `AzkarItem`) and also the azkars are available for these languages (`en`, `ar`, `ckb`, `ckb_BADINI`, `fa`, `ru`, and `tr`)
 
 |                      Azkar Categories                      |                      Azkar Chapter                      |                      Azkar Search                      |                    Azkar Items                    |
 | :----------------------------------------------------------: | :--------------------------------------------------------: | :--------------------------------------------------------: | :-------------------------------------------------: |
@@ -224,7 +224,7 @@ void getAzkarItemsExample() async {
 | :-----------------------------------------------: |
 | ![Names of Allah](assets/screenshots/names.png) |
 
-Get 99 Names of Allah with its translation and it is available for these languages (`en`, `ar`, `ckb`, `ckb_BADINI`, `fa`, and `ru`)
+Get 99 Names of Allah with its translation and it is available for these languages (`en`, `ar`, `ckb`, `ckb_BADINI`, `fa`, `ru`, and `tr`)
 
 ```dart
 Future<void> getNamesOfAllah() async {

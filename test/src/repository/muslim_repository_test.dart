@@ -37,7 +37,7 @@ void main() {
 
       expect(locales, isNotNull);
       expect(locales, isA<List<Locale>>());
-      expect(locales.length, equals(6));
+      expect(locales.length, equals(7));
       expect(locales, Language.supportedLocales);
       expect(locales, Language.values.map((lang) => lang.locale).toList());
     });

@@ -50,6 +50,10 @@ void main() {
     test('should fetch Russian azkar categories correctly', () async {
       await testAzkarCategories(Language.ru.locale);
     });
+
+    test('should fetch Turkish azkar categories correctly', () async {
+      await testAzkarCategories(Language.tr.locale);
+    });
   });
 
   group('HisnulMuslimRepository AzkarChapterTests', () {
@@ -118,6 +122,10 @@ void main() {
       await testAzkarChapters(Language.ru.locale);
     });
 
+    test('Verify Turkish azkar chapters', () async {
+      await testAzkarChapters(Language.tr.locale);
+    });
+
     test('Verify chapter IDs for English azkar chapters', () async {
       final chapters = await repository.getAzkarChapters();
       expect(chapters, isNotNull);
@@ -146,6 +154,10 @@ void main() {
 
     test('Verify Russian azkar chapters by category', () async {
       await testAzkarChaptersByCategory(Language.ru.locale);
+    });
+
+    test('Verify Turkish azkar chapters by category', () async {
+      await testAzkarChaptersByCategory(Language.tr.locale);
     });
 
     test('Verifies azkar chapters filter by chapter ids', () async {
@@ -197,6 +209,10 @@ void main() {
 
     test('should return results when searching in Russian', () async {
       await testSearchAzkarChapters(Language.ru.locale, 'утро');
+    });
+
+    test('should return results when searching in Turkish', () async {
+      await testSearchAzkarChapters(Language.tr.locale, 'sabah');
     });
 
     test('should return empty list for non-existent query', () async {
@@ -310,6 +326,10 @@ void main() {
 
     test('should return correct number of Russian azkar items', () async {
       await testChapterItems(Language.ru.locale, 100, 1);
+    });
+
+    test('should return correct number of Turkish azkar items', () async {
+      await testChapterItems(Language.tr.locale, 27, 25);
     });
   });
 }

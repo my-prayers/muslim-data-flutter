@@ -14,7 +14,8 @@ enum Language {
     ),
   ),
   fa(Locale('fa')),
-  ru(Locale('ru'));
+  ru(Locale('ru')),
+  tr(Locale('tr'));
 
   const Language(this.locale);
 

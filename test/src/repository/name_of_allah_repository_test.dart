@@ -46,4 +46,8 @@ void main() {
   test('Verify Russian names of Allah are correct', () async {
     await testNames(Language.ru.locale);
   });
+
+  test('Verify Turkish names of Allah are correct', () async {
+    await testNames(Language.tr.locale);
+  });
 }
