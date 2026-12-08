@@ -13,8 +13,11 @@ LazyDatabase openTestConnection() {
     final buffer = blob.buffer;
     final data = buffer.asUint8List(blob.offsetInBytes, blob.lengthInBytes);
 
-    // Create a temporary file to store the asset database
-    final tempFile = File('${Directory.systemTemp.path}/temp_db.db');
+    // Create a temporary file to store the asset database. Each connection
+    // gets its own directory because test files run in parallel, and a
+    // shared file would be overwritten or deleted by another test file.
+    final tempDir = await Directory.systemTemp.createTemp('muslim_db_test_');
+    final tempFile = File('${tempDir.path}/temp_db.db');
     await tempFile.writeAsBytes(data);
 
     // Open an in-memory SQLite database
@@ -37,8 +40,8 @@ LazyDatabase openTestConnection() {
     // Detach the file-based database
     sqliteDb.execute('DETACH DATABASE file_db;');
 
-    // Delete the temporary file
-    await tempFile.delete();
+    // Delete the temporary directory and its database file
+    await tempDir.delete(recursive: true);
 
     // Use the in-memory SQLite database with Drift
     return NativeDatabase.opened(sqliteDb);
