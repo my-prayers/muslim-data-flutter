@@ -27,6 +27,8 @@ class MuslimDao {
 
   final MuslimDb _db;
 
+  static const _allCategoryId = 1;
+
   /// Search for locations in the database by the given [locationName].
   Future<List<Location>> searchLocations(String locationName) async {
     final name = locationName.straightenApostrophes();
@@ -195,25 +197,21 @@ class MuslimDao {
   }
 
   /// Search azkar chapters in the database for the specified [language] and [query].
+  ///
+  /// The names are compared here because SQLite's `LIKE` only ignores the case
+  /// of English letters, not of Russian ones.
   Future<List<AzkarChapter>> searchAzkarChapters(
     Language language,
     String query,
   ) async {
-    final text = query.straightenApostrophes().escapeLike();
-    return await _db
-        .customSelect(
-          RowQuery.searchAzkarChaptersQuery(language),
-          variables: [Variable.withString('%$text%')],
+    final chapters = await getAzkarChapters(language, _allCategoryId);
+    return chapters
+        .where(
+          (chapter) =>
+              chapter.name.containsText(query) ||
+              chapter.categoryName.containsText(query),
         )
-        .map((row) {
-          return AzkarChapter(
-            id: row.read<int>('chapterId'),
-            categoryId: row.read<int>('categoryId'),
-            categoryName: row.read<String>('categoryName'),
-            name: row.read<String>('chapterName'),
-          );
-        })
-        .get();
+        .toList();
   }
 
   /// Get the list of locations with fixed prayer times from the database.

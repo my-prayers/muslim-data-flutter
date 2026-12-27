@@ -261,6 +261,25 @@ void main() {
       expect(lowerCase.length, equals(upperCase.length));
     });
 
+    test('should be case insensitive for Russian searches', () async {
+      for (final query in ["ду'а", "Ду'а", "ДУ'А"]) {
+        final chapters = await repository.searchAzkarChapters(
+          language: Language.ru.locale,
+          query: query,
+        );
+        expect(chapters, hasLength(20), reason: query);
+      }
+    });
+
+    test('should ignore the case of Russian category names', () async {
+      final chapters = await repository.searchAzkarChapters(
+        language: Language.ru.locale,
+        query: 'утро и вечер',
+      );
+      expect(chapters, isNotEmpty);
+      expect(chapters.map((c) => c.categoryName).toSet(), {'Утро и Вечер'});
+    });
+
     test('should return empty list for empty query', () async {
       await testSearchAzkarChapters(Language.en.locale, '');
     });

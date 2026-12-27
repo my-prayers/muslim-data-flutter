@@ -9,7 +9,7 @@ class RowQuery {
   /// slower, so set [hasApostrophe] only when the pattern has one.
   static String searchLocationsQuery({required bool hasApostrophe}) {
     final name = hasApostrophe
-        ? _straightenApostrophes('location.name')
+        ? "replace(replace(location.name, '’', ''''), '`', '''')"
         : 'location.name';
     return "SELECT location._id AS id, country.code AS countryCode, country.name AS countryName, "
         "location.name AS name, latitude, longitude, "
@@ -93,21 +93,6 @@ class RowQuery {
         "WHERE transl.language='${language.locale.toCode()}' AND chapter._id IN (${chapterIds.join(',')})";
   }
 
-  /// Query to search azkar chapters for the specified [language] by a `LIKE`
-  /// pattern, its only variable.
-  static String searchAzkarChaptersQuery(Language language) {
-    final chapterName = _straightenApostrophes('transl.chapter_name');
-    final categoryName = _straightenApostrophes('cat_transl.category_name');
-    return "SELECT chapter._id AS chapterId, chapter.category_id AS categoryId, "
-        "cat_transl.category_name AS categoryName, chapter_name AS chapterName "
-        "FROM azkar_chapter AS chapter "
-        "INNER JOIN azkar_chapter_translation AS transl ON transl.chapter_id = chapter._id "
-        "INNER JOIN azkar_category_translation AS cat_transl ON cat_transl.category_id = chapter.category_id "
-        "AND cat_transl.language = transl.language "
-        "WHERE transl.language='${language.locale.toCode()}' "
-        "AND ($chapterName LIKE ?1 ESCAPE '\\' OR $categoryName LIKE ?1 ESCAPE '\\')";
-  }
-
   /// Query to get the azkar items for the specified [language] and [chapterId].
   static String azkarItemsQuery(Language language, int chapterId) {
     return "SELECT item._id AS itemId, item.chapter_id AS chapterId, item.item, "
@@ -128,9 +113,4 @@ class RowQuery {
         "INNER JOIN country ON country._id = location.country_id "
         "WHERE has_fixed_prayer_time = 1";
   }
-
-  /// The SQL that reads [column] with straight apostrophes only. Covers the
-  /// other two kinds the database has.
-  static String _straightenApostrophes(String column) =>
-      "replace(replace($column, '’', ''''), '`', '''')";
 }
