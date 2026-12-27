@@ -3,27 +3,33 @@ import 'package:muslim_data_flutter/src/utils/locale_utils.dart';
 
 /// A class that contains all the queries used in the database.
 class RowQuery {
-  /// Query to search for locations in the database by the given [location].
-  static String searchLocationsQuery(String location) {
+  /// Query to search for locations by a `LIKE` pattern, its only variable.
+  ///
+  /// Straightening the apostrophes of all the names makes it about four times
+  /// slower, so set [hasApostrophe] only when the pattern has one.
+  static String searchLocationsQuery({required bool hasApostrophe}) {
+    final name = hasApostrophe
+        ? _straightenApostrophes('location.name')
+        : 'location.name';
     return "SELECT location._id AS id, country.code AS countryCode, country.name AS countryName, "
         "location.name AS name, latitude, longitude, "
         "has_fixed_prayer_time AS hasFixedPrayerTime, "
         "prayer_dependent_id AS prayerDependentId "
         "FROM location "
         "INNER JOIN country ON country._id = location.country_id "
-        "WHERE location.name like '$location%'";
+        "WHERE $name LIKE ? ESCAPE '\\'";
   }
 
-  /// Query to get the location by the given [countryCode] and [locationName].
-  static String geocoderQuery(String countryCode, String locationName) {
+  /// Query to get a location by its country code and exact name, its variables.
+  static String geocoderQuery() {
     return "SELECT location._id AS id, country.code AS countryCode, country.name AS countryName, "
         "location.name AS name, latitude, longitude, "
         "has_fixed_prayer_time AS hasFixedPrayerTime, "
         "prayer_dependent_id AS prayerDependentId "
         "FROM location "
         "INNER JOIN country ON country._id = location.country_id "
-        "WHERE country.code='$countryCode'  COLLATE NOCASE "
-        "AND location.name='$locationName' COLLATE NOCASE";
+        "WHERE country.code = ? COLLATE NOCASE "
+        "AND location.name = ? COLLATE NOCASE";
   }
 
   /// Query to get the location by the given [latitude] and [longitude].
@@ -87,8 +93,11 @@ class RowQuery {
         "WHERE transl.language='${language.locale.toCode()}' AND chapter._id IN (${chapterIds.join(',')})";
   }
 
-  /// Query to search azkar chapters for the specified [language] and [query].
-  static String searchAzkarChaptersQuery(Language language, String query) {
+  /// Query to search azkar chapters for the specified [language] by a `LIKE`
+  /// pattern, its only variable.
+  static String searchAzkarChaptersQuery(Language language) {
+    final chapterName = _straightenApostrophes('transl.chapter_name');
+    final categoryName = _straightenApostrophes('cat_transl.category_name');
     return "SELECT chapter._id AS chapterId, chapter.category_id AS categoryId, "
         "cat_transl.category_name AS categoryName, chapter_name AS chapterName "
         "FROM azkar_chapter AS chapter "
@@ -96,7 +105,7 @@ class RowQuery {
         "INNER JOIN azkar_category_translation AS cat_transl ON cat_transl.category_id = chapter.category_id "
         "AND cat_transl.language = transl.language "
         "WHERE transl.language='${language.locale.toCode()}' "
-        "AND (transl.chapter_name LIKE '%$query%' OR cat_transl.category_name LIKE '%$query%')";
+        "AND ($chapterName LIKE ?1 ESCAPE '\\' OR $categoryName LIKE ?1 ESCAPE '\\')";
   }
 
   /// Query to get the azkar items for the specified [language] and [chapterId].
@@ -119,4 +128,9 @@ class RowQuery {
         "INNER JOIN country ON country._id = location.country_id "
         "WHERE has_fixed_prayer_time = 1";
   }
+
+  /// The SQL that reads [column] with straight apostrophes only. Covers the
+  /// other two kinds the database has.
+  static String _straightenApostrophes(String column) =>
+      "replace(replace($column, '’', ''''), '`', '''')";
 }

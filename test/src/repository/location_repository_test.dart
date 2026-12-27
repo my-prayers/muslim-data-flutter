@@ -68,6 +68,16 @@ void main() {
       expect(location.longitude, equals(44.827805));
       expect(location.hasFixedPrayerTime, true);
     });
+
+    test('geocoder finds a city with an apostrophe in its name', () async {
+      final location = await repository.geocoder(
+        countryCode: 'td',
+        locationName: "N'Djamena",
+      );
+      expect(location, isNotNull);
+      expect(location!.name, "N'Djamena");
+      expect(location.countryCode, 'TD');
+    });
   });
 
   group('reverseGeocoder tests', () {
@@ -151,11 +161,28 @@ void main() {
       expect(locations, isEmpty);
     });
 
-    test('search returns empty list for bad query', () async {
-      final locations = await repository.searchLocations(
-        locationName: '\'Throw exception here\'',
-      );
-      expect(locations, isEmpty);
+    test('search finds names that contain an apostrophe', () async {
+      final locations = await repository.searchLocations(locationName: "N'Dja");
+      expect(locations.map((l) => l.name), contains("N'Djamena"));
+    });
+
+    test('search finds names that start with an apostrophe', () async {
+      final locations = await repository.searchLocations(locationName: "'Aie");
+      expect(locations.map((l) => l.name), contains("'Aiea"));
+    });
+
+    test('search treats every kind of apostrophe the same', () async {
+      final names = <String, List<String>>{};
+      for (final query in ["Abu 'Ari", 'Abu ’Ari', 'Abu `Ari']) {
+        final locations = await repository.searchLocations(locationName: query);
+        names[query] = locations.map((l) => l.name).toList();
+      }
+      expect(names.values, everyElement(contains('Abu `Arish')));
+    });
+
+    test('search matches % and _ literally', () async {
+      expect(await repository.searchLocations(locationName: '%ehran'), isEmpty);
+      expect(await repository.searchLocations(locationName: '_ehran'), isEmpty);
     });
   });
 }

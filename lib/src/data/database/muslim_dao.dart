@@ -1,7 +1,9 @@
+import 'package:drift/drift.dart';
 import 'package:muslim_data_flutter/src/data/database/muslim_db.dart';
 import 'package:muslim_data_flutter/src/data/database/row_query.dart';
 import 'package:muslim_data_flutter/src/data/models/language.dart';
 import 'package:muslim_data_flutter/src/utils/date_utils.dart';
+import 'package:muslim_data_flutter/src/utils/search_text.dart';
 import 'package:muslim_data_flutter/src/utils/string_date.dart';
 
 import '../models/azkars/azkar_category.dart';
@@ -27,8 +29,12 @@ class MuslimDao {
 
   /// Search for locations in the database by the given [locationName].
   Future<List<Location>> searchLocations(String locationName) async {
+    final name = locationName.straightenApostrophes();
     return await _db
-        .customSelect(RowQuery.searchLocationsQuery(locationName))
+        .customSelect(
+          RowQuery.searchLocationsQuery(hasApostrophe: name.contains("'")),
+          variables: [Variable.withString('${name.escapeLike()}%')],
+        )
         .map((row) {
           return Location(
             id: row.read<int>('id'),
@@ -47,7 +53,13 @@ class MuslimDao {
   /// Get the location by the given [countryCode] and [locationName].
   Future<Location?> geocoder(String countryCode, String locationName) async {
     return await _db
-        .customSelect(RowQuery.geocoderQuery(countryCode, locationName))
+        .customSelect(
+          RowQuery.geocoderQuery(),
+          variables: [
+            Variable.withString(countryCode),
+            Variable.withString(locationName),
+          ],
+        )
         .map((row) {
           return Location(
             id: row.read<int>('id'),
@@ -187,8 +199,12 @@ class MuslimDao {
     Language language,
     String query,
   ) async {
+    final text = query.straightenApostrophes().escapeLike();
     return await _db
-        .customSelect(RowQuery.searchAzkarChaptersQuery(language, query))
+        .customSelect(
+          RowQuery.searchAzkarChaptersQuery(language),
+          variables: [Variable.withString('%$text%')],
+        )
         .map((row) {
           return AzkarChapter(
             id: row.read<int>('chapterId'),

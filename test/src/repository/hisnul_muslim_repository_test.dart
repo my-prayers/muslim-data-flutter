@@ -265,12 +265,32 @@ void main() {
       await testSearchAzkarChapters(Language.en.locale, '');
     });
 
-    test('should handle special characters in query', () async {
-      final chapters = await repository.searchAzkarChapters(
-        language: Language.en.locale,
-        query: "test'ing",
-      );
-      expect(chapters, isNotNull);
+    test('should find chapters that contain an apostrophe', () async {
+      await testSearchAzkarChapters(Language.ru.locale, "ду'а");
+      await testSearchAzkarChapters(Language.en.locale, "'Arafah");
+    });
+
+    test('should treat every kind of apostrophe the same', () async {
+      for (final query in ["Allah's", 'Allah’s']) {
+        final chapters = await repository.searchAzkarChapters(
+          language: Language.en.locale,
+          query: query,
+        );
+        expect(chapters.map((c) => c.name), [
+          "Placing children under Allah's protection",
+          'To one who pronounces his love for you, for Allah’s sake',
+        ]);
+      }
+    });
+
+    test('should match % and _ literally', () async {
+      for (final query in ['%', '_']) {
+        final chapters = await repository.searchAzkarChapters(
+          language: Language.en.locale,
+          query: query,
+        );
+        expect(chapters, isEmpty);
+      }
     });
 
     test('should return valid chapter structure', () async {
