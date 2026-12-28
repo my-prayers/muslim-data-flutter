@@ -1,5 +1,11 @@
 targets:
   $default:
+    # Skips example/, whose .fvm link leads into the whole Flutter SDK.
+    sources:
+      - $package$
+      - pubspec.yaml
+      - lib/**
+      - test/**
     builders:
       source_gen|combining_builder:
         options:

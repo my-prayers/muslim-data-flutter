@@ -14,24 +14,24 @@ topics:
   - names-of-allah
 
 environment:
-  sdk: ^3.10.0
-  flutter: ">=3.38.0"
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
 
 dependencies:
   flutter:
     sdk: flutter
-  drift: ^2.35.0
+  drift: ^2.36.0
   drift_flutter: ^0.3.1
-  path_provider: ^2.1.5
-  sqlite3: ^3.6.0
+  path_provider: ^2.1.7
+  sqlite3: ^3.9.4
   path: ^1.9.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  drift_dev: ^2.35.0
-  build_runner: ^2.16.1
+  drift_dev: ^2.36.0
+  build_runner: ^2.17.2
 
 flutter:
   assets:
